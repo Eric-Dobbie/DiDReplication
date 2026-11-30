@@ -70,15 +70,17 @@ decimals (0.0095)** rather than 3 — the brief's "3 decimals" would round it to
 obscures that tolerance (≈0.01) is ~4× below the MDE (≈0.04); the brief's own expected value is
 0.0095. Flagged; trivially switchable to 0.010 if strict 3-dp is preferred.
 
-### Mixed samples (flagged)
+### Sample consistency (resolved — now all droppers)
 
-Table 3 mixes sources by design: **weights are deck** (w_s = 0.369/0.153/0.100 from
-`fwl_decomp_unweighted.csv`, i.e. Table~\ref{tab:stack_decomp}), while **clusters, p-values and
-MDE are droppers** (treated clusters 7/3/3). The droppers-sample stacked weights differ:
-**0.455/0.189/0.124** (from `d6_mde_wcr.csv`). **Recommendation: keep the deck weights** in the
-table, because the note and the §4.2 decomposition table it points to (`tab:stack_decomp`) are
-the deck decomposition; switching to droppers weights would de-sync the table from that
-reference. The table was **not** changed — flagging per the brief.
+Table 3 is now **entirely droppers**: the stacked weights are the **droppers-sample**
+variance-share weights **0.455/0.189/0.124** (from `d6_mde_wcr.csv`), matching the clusters
+(7/3/3), p-values and MDE, which were already droppers. The three weights sum to
+0.455+0.189+0.124 = **0.768 = 1 − 0.232**, i.e. exactly the stacked droppers testable share
+(U(∞) = 0.232). An earlier version used the **deck** weights (0.369/0.153/0.100 from
+`fwl_decomp_unweighted.csv`, Table~\ref{tab:stack_decomp}); that mixed deck weights with
+droppers tests, so it was switched to droppers weights for internal consistency. The weights no
+longer tie to the deck decomposition `tab:stack_decomp`, so the note cites them as
+droppers-sample variance-share weights rather than cross-referencing that table.
 
 ## Item 4 — `tab:stack_decomp` label
 

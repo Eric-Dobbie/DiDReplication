@@ -59,8 +59,7 @@ writeLines(L, file.path(TAB,"table_ladder.tex"))
 
 # ---- Table 3: pre-tests, stacked comparison group only, droppers ------------
 pr <- rd("d6_pretests_all.csv"); pr <- pr[grepl("stacked", pr$comparison, ignore.case=TRUE),]
-md <- rd("d6_mde_wcr.csv"); md <- md[md$estimator=="stacked",]
-fw <- rd("fwl_decomp_unweighted.csv")                 # deck w_s
+md <- rd("d6_mde_wcr.csv"); md <- md[md$estimator=="stacked",]   # droppers sample (weight + MDE)
 pfmt <- function(x){ x<-as.numeric(x); if (x<0.001) "$<0.001$" else sprintf("%.3f", x) }
 T <- c("\\begin{tabular}{lccccccc}","\\toprule",
        "& & & \\multicolumn{3}{c}{Slope test $p$-value} & & \\\\","\\cmidrule(lr){4-6}",
@@ -68,7 +67,7 @@ T <- c("\\begin{tabular}{lccccccc}","\\toprule",
 for (c in c(2009,2013,2017)){
   p <- pr[pr$cohort==c,]; m <- md[md$cohort==c,]
   pre_g <- m$pre_g[1]; n_g <- m$n_g[1]; post_g <- 2020-c+1; a_g <- (pre_g+post_g)/2; tol <- 0.10/a_g
-  ws <- fw$w_s[fw$stack==c]
+  ws <- m$weight[1]                                   # droppers-sample stacked variance-share weight
   T <- c(T, sprintf("%d & %d & %.3f & %s & %s & %s & %.3f & %.4f \\\\", c, n_g, ws,
     pfmt(p$slope_p_CR1[1]), pfmt(p$slope_p_WCR[1]), pfmt(p$slope_p_RIunm[1]), m$mde_wcr[1], tol)) }
 T <- c(T, "\\bottomrule","\\end{tabular}","")
@@ -76,7 +75,9 @@ notes3 <- paste0("\\noindent Linear pre-trend tests against each stack's clean c
 "CR1: cluster-robust; WCR: restricted wild cluster bootstrap with Webb weights; RI: randomization ",
 "inference over never-treated placebo cohorts. MDE is the minimum detectable trend per year at ",
 "$\\alpha = 0.05$ and 80 percent power. Tolerance is the break-even slope $\\theta^{*}/a_g$ ",
-"(Equation~\\ref{eq:breakeven}). Stacked weights are from the deck sample (Table~\\ref{tab:stack_decomp}).")
+"(Equation~\\ref{eq:breakeven}), with accumulation factor $a_g=(\\mathrm{pre}_g+\\mathrm{post}_g)/2=T/2=10.5$ ",
+"under the stacked pre-average baseline---constant across cohorts on the balanced 2000--2020 panel. ",
+"Stacked weights are the droppers-sample variance-share weights.")
 T <- c(T, "\\smallskip", paste0("{\\footnotesize ", notes3, "\\par}"))
 writeLines(T, file.path(TAB,"table_pretests.tex"))
 cat("Wrote tables/table_ladder.tex, tables/table_pretests.tex\n")
