@@ -41,20 +41,20 @@ lab<-aggregate(W~cohort,agg,min); lab$MDE<-d$MDE[match(lab$cohort,d$cohort)]  # 
 pal<-c("Simple"="#0072B2","Cohort (group)"="#D55E00","Event study (= Calendar)"="#009E73")
 shp<-c("Simple"=16,"Cohort (group)"=15,"Event study (= Calendar)"=17)
 
-p<-ggplot(agg,aes(W,MDE))+
-  geom_hline(yintercept=be10,linetype="dotted",color="grey25")+
-  geom_hline(yintercept=be05,linetype="dotted",color="grey45")+
-  annotate("text",x=max(agg$W),y=be10*1.16,label="break-even  theta*=0.10  (a_g=10.5)",hjust=1,size=3,color="grey25")+
-  annotate("text",x=max(agg$W),y=be05/1.16,label="theta*=0.05",hjust=1,vjust=1,size=3,color="grey45")+
+p<-ggplot(agg,aes(MDE,W))+
+  geom_vline(xintercept=be10,linetype="dotted",color="grey25")+
+  geom_vline(xintercept=be05,linetype="dotted",color="grey45")+
+  annotate("text",x=be10,y=max(agg$W)*1.03,label="break-even  theta*=0.10  (a_g=10.5)",angle=90,hjust=1,vjust=-0.4,size=3,color="grey25")+
+  annotate("text",x=be05,y=max(agg$W)*1.03,label="theta*=0.05",angle=90,hjust=1,vjust=1.3,size=3,color="grey45")+
   geom_line(aes(group=cohort),color="grey80",linewidth=0.4)+            # weight range per cohort
   geom_point(aes(color=aggregation,shape=aggregation),size=3.4)+
-  geom_text(data=lab,aes(x=W,y=MDE,label=cohort),hjust=1.3,vjust=0.5,size=3,color="grey30")+
-  scale_y_log10(breaks=c(0.005,0.01,0.02,0.05,0.1,0.2,0.5,1.0),
+  geom_text(data=lab,aes(x=MDE,y=W,label=cohort),vjust=1.7,size=3,color="grey30")+
+  scale_x_log10(breaks=c(0.005,0.01,0.02,0.05,0.1,0.2,0.5,1.0),
                 labels=c("0.005","0.01","0.02","0.05","0.10","0.20","0.50","1.00"))+
-  scale_x_continuous(expand=expansion(mult=c(0.12,0.06)))+
+  scale_y_continuous(expand=expansion(mult=c(0.09,0.06)))+
   scale_color_manual(values=pal,name=NULL)+scale_shape_manual(values=shp,name=NULL)+
-  labs(x="Cohort aggregation weight  W_g",
-       y="Minimum detectable pre-trend slope  MDE_g  (WCR, log)")+
+  labs(x="Minimum detectable pre-trend slope  MDE_g  (WCR, log)",
+       y="Cohort aggregation weight  W_g")+
   theme_minimal(base_size=12)+
   theme(legend.position="top",panel.grid.minor=element_blank(),legend.text=element_text(size=10))
 
