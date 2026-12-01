@@ -37,7 +37,7 @@ for(i in seq_along(g)){ num<-0; W<-0
   for(e in 0:(Tcal-g[i])){ den<-sum(n[g+e<=Tcal]); w<-(1/E)*n[i]/den; W<-W+w; num<-num+w*(e+1) }
   Wes[i]<-W; a_e[i]<-num/W }
 csL<-rbind(
-  data.frame(cohort=g,MDE=cs$MDE,W=Wsimple,a=a_s,series="CS: simple",         grp="CS"),
+  data.frame(cohort=g,MDE=cs$MDE,W=Wsimple,a=a_s,series="CS: simple (= imputation)", grp="CS"),
   data.frame(cohort=g,MDE=cs$MDE,W=Wcohort,a=a_s,series="CS: cohort (group)", grp="CS"),
   data.frame(cohort=g,MDE=cs$MDE,W=Wes,    a=a_e,series="CS: event study",    grp="CS"))
 
@@ -45,23 +45,23 @@ csL<-rbind(
 # Droppers (matches Table 3); the ebal weighted spec is deck-only and omitted.
 st<-d[d$sample=="droppers" & d$estimator=="stacked",]; st$MDE<-suppressWarnings(as.numeric(st$MDE))
 st<-st[is.finite(st$MDE) & st$weight>0,]
-stL<-data.frame(cohort=st$cohort,MDE=st$MDE,W=st$weight,a=st$a_g,series="Stacked",grp="Stacked")
+stL<-data.frame(cohort=st$cohort,MDE=st$MDE,W=st$weight,a=st$a_g,series="Stacked: Full Panel",grp="Stacked")
 
 # ---- Cengiz +/-4 windowed stack (never-treated, droppers; a_g=4.5) -----------
 cz<-d[d$sample=="droppers" & d$estimator=="Cengiz",]; cz$MDE<-suppressWarnings(as.numeric(cz$MDE))
 cz<-cz[is.finite(cz$MDE) & cz$weight>0,]
-czL<-data.frame(cohort=cz$cohort,MDE=cz$MDE,W=cz$weight,a=cz$a_g,series="Cengiz +/-4 (NT)",grp="Cengiz")
+czL<-data.frame(cohort=cz$cohort,MDE=cz$MDE,W=cz$weight,a=cz$a_g,series="Stacked: Windowed",grp="Cengiz")
 
-lev<-c("CS: simple","CS: cohort (group)","CS: event study","Stacked","Cengiz +/-4 (NT)")
+lev<-c("CS: simple (= imputation)","CS: cohort (group)","CS: event study","Stacked: Full Panel","Stacked: Windowed")
 agg<-rbind(csL,stL,czL); agg<-agg[is.finite(agg$MDE),]
 agg$ratio<-agg$MDE*agg$a/TH                                       # MDE / tolerance at theta*=0.10
 agg$series<-factor(agg$series,levels=lev)
 # one cohort label per (cohort, estimator), at the top point of each connector
 lab<-do.call(rbind,lapply(split(agg,interaction(agg$cohort,agg$grp,drop=TRUE)),function(s) s[which.max(s$W),]))
 
-pal<-c("CS: simple"="#0072B2","CS: cohort (group)"="#56B4E9","CS: event study"="#009E73",
-       "Stacked"="#D55E00","Cengiz +/-4 (NT)"="#E69F00")
-shp<-c("CS: simple"=16,"CS: cohort (group)"=15,"CS: event study"=17,"Stacked"=18,"Cengiz +/-4 (NT)"=4)
+pal<-c("CS: simple (= imputation)"="#0072B2","CS: cohort (group)"="#56B4E9","CS: event study"="#009E73",
+       "Stacked: Full Panel"="#D55E00","Stacked: Windowed"="#E69F00")
+shp<-c("CS: simple (= imputation)"=16,"CS: cohort (group)"=15,"CS: event study"=17,"Stacked: Full Panel"=18,"Stacked: Windowed"=4)
 
 p<-ggplot(agg,aes(ratio,W))+
   geom_vline(xintercept=1,linetype="dashed",color="grey20")+
