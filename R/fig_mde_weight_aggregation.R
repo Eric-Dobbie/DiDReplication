@@ -22,7 +22,7 @@
 # unweighted-spec pre-trend MDE (checkability ~shared across the two specs).
 # =============================================================================
 OUT<-Sys.getenv("DIDREP_OUT",unset="output"); FIG<-Sys.getenv("DIDREP_FIG",unset="figures")
-suppressMessages(library(ggplot2))
+suppressMessages({library(ggplot2); library(ggrepel)})
 TH<-0.10
 
 # ---- CS (never-treated, droppers) under the did::aggte aggregations ----------
@@ -56,6 +56,8 @@ lev<-c("CS: simple","CS: cohort (group)","CS: event study","Stacked: unweighted"
 agg<-rbind(csL,stL,czL); agg<-agg[is.finite(agg$MDE),]
 agg$ratio<-agg$MDE*agg$a/TH                                       # MDE / tolerance at theta*=0.10
 agg$series<-factor(agg$series,levels=lev)
+# one cohort label per (cohort, estimator), at the top point of each connector
+lab<-do.call(rbind,lapply(split(agg,interaction(agg$cohort,agg$grp,drop=TRUE)),function(s) s[which.max(s$W),]))
 
 pal<-c("CS: simple"="#0072B2","CS: cohort (group)"="#56B4E9","CS: event study"="#009E73",
        "Stacked: unweighted"="#D55E00","Stacked: weighted (ebal)"="#CC79A7","Cengiz +/-4 (NT)"="#E69F00")
@@ -67,14 +69,14 @@ p<-ggplot(agg,aes(ratio,W))+
   geom_vline(xintercept=0.5,linetype="dotted",color="grey55")+
   annotate("text",x=1,y=max(agg$W)*1.04,label="break-even  theta*=0.10",angle=90,hjust=1,vjust=-0.4,size=3,color="grey20")+
   annotate("text",x=0.5,y=max(agg$W)*1.04,label="theta*=0.05",angle=90,hjust=1,vjust=1.3,size=3,color="grey55")+
-  annotate("text",x=max(agg$ratio)^0.5,y=max(agg$W)*1.04,label="underpowered  (MDE > tolerance)  -->",hjust=0.5,size=3,color="grey40")+
   geom_line(aes(group=interaction(cohort,grp)),color="grey80",linewidth=0.4)+
   geom_point(aes(color=series,shape=series),size=3.2)+
+  geom_text_repel(data=lab,aes(x=ratio,y=W,label=cohort),inherit.aes=FALSE,size=2.8,color="grey25",
+                  seed=1,box.padding=0.35,min.segment.length=0,segment.color="grey70",segment.size=0.3,max.overlaps=Inf)+
   scale_x_log10(breaks=c(0.5,1,2,5,10,20,50,100),labels=c("0.5","1","2","5","10","20","50","100"))+
-  scale_y_continuous(expand=expansion(mult=c(0.04,0.08)))+
+  scale_y_continuous(expand=expansion(mult=c(0.04,0.11)))+
   scale_color_manual(values=pal,name=NULL)+scale_shape_manual(values=shp,name=NULL)+
-  labs(x="MDE / tolerance   (MDE_g divided by theta*/a_g,  theta*=0.10;  log)",
-       y="Cohort aggregation weight  W_g")+
+  labs(x="Log MDE/Tolerance", y="Cohort Aggregation Weight")+
   theme_minimal(base_size=12)+
   theme(legend.position="top",panel.grid.minor=element_blank(),legend.text=element_text(size=9))+
   guides(color=guide_legend(nrow=2),shape=guide_legend(nrow=2))
