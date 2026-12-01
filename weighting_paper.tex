@@ -284,14 +284,7 @@ The 2016 cohort is also unable to be estimated for an entirely different reason.
 
 \subsection{Weight Goes to Least Testable Cohorts}
 
-To show where the aggregation weights go in this application, I will compare four estimators. The first two are \textcite{callaway2021difference} with never-treated and with not-yet-treated controls (CS-NT and CS-NYT). Without covariates and with a universal base periods, \textcite{sun2021estimating} reproduces CS-NT exactly at the cohort level, so CS-NT stands in for \textcite{sun2021estimating}. The third estimator is the imputation estimator \parencite{borusyak2024revisiting, gardner2022two}. The fourth is the stacked regression in Equation~\ref{eq:interactive}. Only the stacked regression uses the always-treated units as controls, which does change the samples across estimators. I then also report a more conventional stacked regression using a symmetric $\pm 4$ window, identical to that point in Figure~\ref{fig:window}.
-
-\begin{figure}
-    \centering
-    \includegraphics[width=0.75\linewidth]{figures/fig_weight_checkability_d6_v2_ncluster.pdf}
-    \caption{Caption}
-    \label{fig:placeholder}
-\end{figure}
+To show where the aggregation weights go in this application, I will compare three estimators. The first is \textcite{callaway2021difference}, which can use a variety of aggregation scehemes. The fourth is the stacked regression in Equation~\ref{eq:interactive}. Only the stacked regression uses the always-treated units as controls, which does change the samples across estimators. I then also report a more conventional stacked regression using a symmetric $\pm 4$ window, identical to that point in Figure~\ref{fig:window}.
 
 The estimators handle early adopting cohorts differently. The stacked design with a $\pm 4$ window only includes cohorts with at least four pre-treatment years, so 2001 and 2002 contribute no weight. CS and imputation compare every cohort that has a pre-treatment year with untreated cities, so both cohorts return and contribute non-zero weight. These are the cohorts that a pre-test cannot say much about. The 2001 cohort has one pre-treatment year and no comparison to be made for pre-trends at all. The 2002 cohort has two, enough for a single comparison.
 
@@ -303,6 +296,13 @@ The share of weights placed on untestable cohorts doesn't move much. Most of it 
 \subsection{Minimum Detectable Trends Among Testable Cohorts}
 
 A cohort can have a valid pre-test and not be powered enough for it to matter. Following Section~\ref{sec:checkability}, a cohort is sufficiently powered if its pre-test MDE is at or below its break-even tolerance $\theta^*/a(g)$. The per-year trend that, extended into post-treatment time, would bias the cohort estimate by $\theta^*$. I set $\theta^*$ to 0.05 and 0.10. The larger value is about the size of the published effect, and the smaller value is about half of it.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.75\linewidth]{figures/fig_mde_weight_aggregation.pdf}
+    \caption{}
+    \label{fig:MDE_weight}
+\end{figure}
 
 \input{tables/table_pretests}
 
