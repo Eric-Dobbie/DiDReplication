@@ -17,9 +17,10 @@
 #   Stacked (both specs, deck):  a_g = T/2 = 10.5 (pre-average baseline)
 #   Cengiz +/-4 (droppers):      a_g = 4.5
 #
-# SAMPLES: CS and Cengiz are droppers (never-treated controls); stacked is deck
-# (non-changer; the ebal decomposition exists only on deck). Stacked MDE is the
-# unweighted-spec pre-trend MDE (checkability ~shared across the two specs).
+# SAMPLES: all droppers. CS and Cengiz use never-treated controls; stacked is the
+# interactive-FE unweighted (R2) spec with non-changer controls. Droppers stacked
+# weights match Table 3 (2009/2013/2017 = 0.455/0.189/0.124). The entropy-
+# balancing (ebal) weighted spec is omitted here (deck-only; noted in the text).
 # =============================================================================
 OUT<-Sys.getenv("DIDREP_OUT",unset="output"); FIG<-Sys.getenv("DIDREP_FIG",unset="figures")
 suppressMessages({library(ggplot2); library(ggrepel)})
@@ -40,19 +41,18 @@ csL<-rbind(
   data.frame(cohort=g,MDE=cs$MDE,W=Wcohort,a=a_s,series="CS: cohort (group)", grp="CS"),
   data.frame(cohort=g,MDE=cs$MDE,W=Wes,    a=a_e,series="CS: event study",    grp="CS"))
 
-# ---- Stacked (interactive FE, deck) under both decomposition specs (a_g=10.5)-
-sm<-d[d$sample=="deck" & d$estimator=="stacked",]; sm$MDE<-suppressWarnings(as.numeric(sm$MDE))
-uw<-read.csv(file.path(OUT,"fwl_decomp_unweighted.csv")); wt<-read.csv(file.path(OUT,"fwl_decomp_weighted.csv"))
-stk<-function(fw,lab){ m<-merge(sm[,c("cohort","MDE")],fw[,c("stack","w_s")],by.x="cohort",by.y="stack")
-  m<-m[is.finite(m$MDE) & m$w_s>0,]; data.frame(cohort=m$cohort,MDE=m$MDE,W=m$w_s,a=10.5,series=lab,grp="Stacked") }
-stL<-rbind(stk(uw,"Stacked: unweighted"), stk(wt,"Stacked: weighted (ebal)"))
+# ---- Stacked (interactive FE, droppers, unweighted R2 spec; a_g=10.5) --------
+# Droppers (matches Table 3); the ebal weighted spec is deck-only and omitted.
+st<-d[d$sample=="droppers" & d$estimator=="stacked",]; st$MDE<-suppressWarnings(as.numeric(st$MDE))
+st<-st[is.finite(st$MDE) & st$weight>0,]
+stL<-data.frame(cohort=st$cohort,MDE=st$MDE,W=st$weight,a=st$a_g,series="Stacked",grp="Stacked")
 
 # ---- Cengiz +/-4 windowed stack (never-treated, droppers; a_g=4.5) -----------
 cz<-d[d$sample=="droppers" & d$estimator=="Cengiz",]; cz$MDE<-suppressWarnings(as.numeric(cz$MDE))
 cz<-cz[is.finite(cz$MDE) & cz$weight>0,]
 czL<-data.frame(cohort=cz$cohort,MDE=cz$MDE,W=cz$weight,a=cz$a_g,series="Cengiz +/-4 (NT)",grp="Cengiz")
 
-lev<-c("CS: simple","CS: cohort (group)","CS: event study","Stacked: unweighted","Stacked: weighted (ebal)","Cengiz +/-4 (NT)")
+lev<-c("CS: simple","CS: cohort (group)","CS: event study","Stacked","Cengiz +/-4 (NT)")
 agg<-rbind(csL,stL,czL); agg<-agg[is.finite(agg$MDE),]
 agg$ratio<-agg$MDE*agg$a/TH                                       # MDE / tolerance at theta*=0.10
 agg$series<-factor(agg$series,levels=lev)
@@ -60,9 +60,8 @@ agg$series<-factor(agg$series,levels=lev)
 lab<-do.call(rbind,lapply(split(agg,interaction(agg$cohort,agg$grp,drop=TRUE)),function(s) s[which.max(s$W),]))
 
 pal<-c("CS: simple"="#0072B2","CS: cohort (group)"="#56B4E9","CS: event study"="#009E73",
-       "Stacked: unweighted"="#D55E00","Stacked: weighted (ebal)"="#CC79A7","Cengiz +/-4 (NT)"="#E69F00")
-shp<-c("CS: simple"=16,"CS: cohort (group)"=15,"CS: event study"=17,
-       "Stacked: unweighted"=18,"Stacked: weighted (ebal)"=8,"Cengiz +/-4 (NT)"=4)
+       "Stacked"="#D55E00","Cengiz +/-4 (NT)"="#E69F00")
+shp<-c("CS: simple"=16,"CS: cohort (group)"=15,"CS: event study"=17,"Stacked"=18,"Cengiz +/-4 (NT)"=4)
 
 p<-ggplot(agg,aes(ratio,W))+
   geom_vline(xintercept=1,linetype="dashed",color="grey20")+
