@@ -68,7 +68,7 @@ p<-ggplot(agg,aes(ratio,W))+
   annotate("text",x=1,y=max(agg$W)*1.04,label="paste('break-even  ', theta^'*', ' = 0.10')",parse=TRUE,angle=90,hjust=1,vjust=-0.4,size=3,color="grey20")+
   geom_line(aes(group=interaction(cohort,grp)),color="grey80",linewidth=0.4)+
   geom_point(aes(color=series,shape=series),size=3.2)+
-  geom_text_repel(data=lab,aes(x=ratio,y=W,label=cohort),inherit.aes=FALSE,size=2.8,color="grey25",
+  geom_text_repel(data=lab,aes(x=ratio,y=W,label=cohort),inherit.aes=FALSE,size=3.3,color="grey25",
                   seed=1,box.padding=0.35,min.segment.length=0,segment.color="grey70",segment.size=0.3,max.overlaps=Inf)+
   scale_x_log10(breaks=c(0.5,1,2,5,10,20,50,100),labels=c("0.5","1","2","5","10","20","50","100"))+
   scale_y_continuous(expand=expansion(mult=c(0.04,0.11)))+
