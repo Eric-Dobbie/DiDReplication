@@ -39,8 +39,16 @@ stk<-function(fw,lab){ m<-merge(sm[,c("cohort","MDE")],fw[,c("stack","w_s")],by.
   m<-m[is.finite(m$MDE) & m$w_s>0,]; data.frame(cohort=m$cohort,MDE=m$MDE,W=m$w_s,series=lab,grp="Stacked") }
 stL<-rbind(stk(uw,"Stacked: unweighted"), stk(wt,"Stacked: weighted (ebal)"))
 
-lev<-c("CS: simple","CS: cohort (group)","CS: event study","Stacked: unweighted","Stacked: weighted (ebal)")
-agg<-rbind(csL,stL); agg<-agg[is.finite(agg$MDE),]; agg$series<-factor(agg$series,levels=lev)
+# ---- Cengiz +/-4 windowed stack (never-treated controls, droppers) -----------
+# Single implied weighting (variance shares); uses never-treated controls, so its
+# per-cohort MDEs equal CS's. Droppers (no weighted/unweighted split, so no deck
+# dependence). Testable droppers cohorts: 2009, 2013.
+cz<-d[d$sample=="droppers" & d$estimator=="Cengiz",]; cz$MDE<-suppressWarnings(as.numeric(cz$MDE))
+cz<-cz[is.finite(cz$MDE) & cz$weight>0,]
+czL<-data.frame(cohort=cz$cohort,MDE=cz$MDE,W=cz$weight,series="Cengiz +/-4 (NT)",grp="Cengiz")
+
+lev<-c("CS: simple","CS: cohort (group)","CS: event study","Stacked: unweighted","Stacked: weighted (ebal)","Cengiz +/-4 (NT)")
+agg<-rbind(csL,stL,czL); agg<-agg[is.finite(agg$MDE),]; agg$series<-factor(agg$series,levels=lev)
 
 # break-even tolerance (vertical): deltabar = theta*/a_g, a_g = 10.5 (= stacked's
 # actual full-panel a_g; also the most generous break-even, so every point here
@@ -53,9 +61,9 @@ lab_top<-pick(2009,which.max)
 lab_bot<-do.call(rbind,lapply(c(2002,2013,2017,2018),function(cc) pick(cc,which.min)))
 
 pal<-c("CS: simple"="#0072B2","CS: cohort (group)"="#56B4E9","CS: event study"="#009E73",
-       "Stacked: unweighted"="#D55E00","Stacked: weighted (ebal)"="#CC79A7")
+       "Stacked: unweighted"="#D55E00","Stacked: weighted (ebal)"="#CC79A7","Cengiz +/-4 (NT)"="#E69F00")
 shp<-c("CS: simple"=16,"CS: cohort (group)"=15,"CS: event study"=17,
-       "Stacked: unweighted"=18,"Stacked: weighted (ebal)"=8)
+       "Stacked: unweighted"=18,"Stacked: weighted (ebal)"=8,"Cengiz +/-4 (NT)"=4)
 
 p<-ggplot(agg,aes(MDE,W))+
   geom_vline(xintercept=be10,linetype="dotted",color="grey25")+
