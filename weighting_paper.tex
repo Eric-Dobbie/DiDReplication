@@ -147,7 +147,7 @@ where $p_s$ is the share of the stack's units that are treated and $q_s$ is the 
 
 Computing these expressions requires no modeling of the outcome. Every estimator's weights can be computed and compared before any model is run. What these weights cannot reveal is whether the cohorts they favor are the ones whose identifying assumptions can be checked.
 
-\subsection{Pre-Trend Test Power}       % three inputs; footnote definition
+\subsection{Pre-Trend Test Power}\label{sec:checkability}       % three inputs; footnote definition
 
 A cohort's parallel trends assumption is testable if a pre-trend test exists against the comparison group used to estimate its effect and sufficiently powered if that test can detect a violation of substantively meaningful size. Whether a valid pre-test exists depends on three features of panel geometry.
 
@@ -209,7 +209,7 @@ To see how the weights and pre-test power change across different arrangements o
 
 \begin{figure}[!htb]
     \centering
-    \includegraphics[width=0.75\linewidth]{figures/fig_d7_checkable.png}
+    \includegraphics[width=0.85\linewidth]{figures/fig_d7_checkable.png}
     \caption{Weights on cohorts with no valid pre-test}
     \label{fig:sweep_geo}
 \end{figure}
@@ -218,7 +218,7 @@ Figure~\ref{fig:sweep_geo_well} displays the weight assigned to cohorts with und
 
 \begin{figure}[!htb]
     \centering
-    \includegraphics[width=0.75\linewidth]{figures/fig_d7_wellchecked.png}
+    \includegraphics[width=0.85\linewidth]{figures/fig_d7_wellchecked.png}
     \caption{Share of aggregation weight on cohorts not sufficiently powered at the break-even tolerance, $\theta^* = 0.25\sigma$}
     \label{fig:sweep_geo_well}
 \end{figure}
@@ -245,30 +245,24 @@ However, the contrast in Equation \ref{eq:diff} is zero by construction for coho
 %the core application of the argument: what does the ex-ante geometry test show us and what happens if we just ran each estimator? When would we have reported results based on uncheckable comparisons?
 %Target: 1,800 words (it's going to be more, probably)
 
-\textcite{payson2025residency} first estimate a TWFE model to identify the ATT of removal of a residency requirement on the probability of a fatal encounter, finding a reduction in probability of $~9$ percentage points. 
+\textcite{payson2025residency} estimate the causal effect of removing a residency requirement on the probability of a fatal encounter with police. Their primary specifications are a TWFE model and stacked regression. They find a reduction in probability of a fatal encounter with police following the removal of a residency requirement of $~9$ percentage points. They also present a stacked regression analysis using the specification in Equation~\ref{eq:interactive}, redisplayed here.
 
-The econometric specification used to estimate the stacked regression presented in \textcite{payson2025residency} is:
-
-\begin{equation}\label{eq:add_model}
-    Y_{igt} = \beta D_{igt} + \lambda \mathbf{X}_{it} + \gamma_{i} + \delta_{tg} + \epsilon_{igt}
-\end{equation}
-
-Where, similar to the model in Equation \ref{eq:interactive}, $\beta$ is the pooled treatment effect, $\mathbf{X}_{it}$ is a vector of covariates,\footnote{Specifically, log scaled city population, log scaled median income in the city, the percent of the city population that is white, and percentage of officers that are white. City level covariates are drawn from the 2005-2020 American Community Survey. Prior to 2005, the city level covariates are interpolated from decennial Census results. Officer demographics are drawn from LEMAS surveys that are conducted periodically with 9 surveys fielded from 1987 to 2020. The annual counts are imputed from these surveys.} $\gamma$ is a unit (city) level fixed effect, $\delta$ is a time-by-stack interacted fixed effect, and $\epsilon$ is the error term. This specification is what the replication code actually estimates, but careful readers will notice that $\gamma$ is not estimated as a unit-by-stack effect. This does not appear to be an intentional decision by the authors, as their econometric specification described in their paper includes an agency-by-stack fixed effect. 
+\begin{equation*}
+    Y_{igt} = \beta_1 D_{igt} + \lambda \mathbf{X}_{it} + \gamma_{ig} + \delta_{tg} + \epsilon_{igt}
+\end{equation*}
 
 
-Table \ref{tab:spec-grid} shows that the additive specification reproduces the reported results in Table 5 of \textcite{payson2025residency}. Correcting this coding error does not substantively alter the pooled point estimate. However, as the proof in the appendix demonstrates (see Lemma 1, in particular), a stack-interacted fixed effect is mathematically required to decompose the pooled ATT into valid stack-specific estimates. Because control agencies are repeated across sub-experiments, an additive unit fixed effect forces them into a single global baseline. This generates structural dependence across the first-order conditions and causes cohort-level estimates to herd together, effectively masking underlying treatment effect heterogeneity across stacks. The corrected specification, featuring interacted agency-by-stack fixed effects, is defined in Equation \ref{eq:interactive} above. Unless noted otherwise, minor discrepancies with the published estimates in \textcite{payson2025residency} stem directly from this correction.
+
+Where $\beta$ is the pooled treatment effect, $\mathbf{X}_{it}$ is a vector of covariates,\footnote{Specifically, log scaled city population, log scaled median income in the city, the percent of the city population that is white, and percentage of officers that are white. City level covariates are drawn from the 2005-2020 American Community Survey. Prior to 2005, the city level covariates are interpolated from decennial Census results. Officer demographics are drawn from LEMAS surveys that are conducted periodically with 9 surveys fielded from 1987 to 2020. The annual counts are imputed from these surveys.} $\gamma$ is a unit-by-stack (city) level fixed effect,\footnote{The paper describes a unit-by-stack fixed effect, but the replication code actually uses a single unit fixed effect. Correcting this coding error moves the published result of $-0.104$ to $-0.099$ (a direct comparison is shown in Table~\ref{tab:spec-grid}). As the proof in the appendix demonstrates (see Lemma 1, in particular), a stack-interacted fixed effect is mathematically required to decompose the pooled ATT into valid stack-specific estimates. Because control agencies are repeated across sub-experiments, an additive unit fixed effect forces them into a single global baseline. This generates structural dependence across the first-order conditions and causes cohort-level estimates to herd together, effectively masking underlying treatment effect heterogeneity across stacks. Unless noted otherwise, minor discrepancies with the published estimates in \textcite{payson2025residency} stem directly from this correction.} $\delta$ is a time-by-stack interacted fixed effect, and $\epsilon$ is the error term.
 
 
-\subsection{Stack Construction}
 
-The full panel of data used for the base TWFE specification has 15 treatment cohorts.\footnote{A full description of the data is available in Table \ref{tab:data-description}.} For each treatment cohort, they construct a stack using all non-changers over the panel, such that the comparison is made up of never-treated and always-treated units. Table \ref{tab:stack-composition} shows the full composition of each stack with the number of cities that drop a requirement, adopt a requirement, the number of never-treated controls, and the number of always-treated controls. 
+\subsection{The Stacked Estimate and Its Construction}
 
-In general, the use of never-changing units as controls rather than never-treated units might be ill-advised. Always-treated units, in most policy settings, entered treatment at some unobserved point in time before the beginning of the panel. If treatment effects change over time then \textcite{goodman2021difference} shows that these are the exact forbidden comparisons that lead to bias in TWFE. In this setting, treatment adoption means the removal of a policy, which is a strange ``always-treated'' state to be in, it could mean that a city had a policy at some point before the panel begins or that they never had a policy at all. For this to lead to bias in the estimated effects in the stacked specification, one would need to believe that the treatment effect of not having a policy was changing \textit{within the panel} for units treated before the panel. In this specific setting, units are observed if their treatment status changes from 1987 to 2000 before the fatal encounters data begins and excluded from the analysis if they enter or leave treatment in that time period. As a result, bias only comes from treatment dynamics over 13 years post treatment. If the analysis is redone with only never-treated controls, the results do not meaningfully change, which makes sense based on how far downstream treatment dynamics would need to be for results to change based on the inclusion of these always-treated controls.
+The full panel of data used for the base TWFE specification has 15 treatment cohorts.\footnote{A full description of the data is available in Table \ref{tab:data-description}.} For each treatment cohort, they construct a stack using all non-changers over the panel, such that the comparison is made up of never-treated and always-treated units. Table \ref{tab:stack-composition} shows the full composition of each stack with the number of cities that drop a requirement, adopt a requirement, the number of never-treated controls, and the number of always-treated controls. Rather than a common event window, every stack spans the full panel, so the window varies by cohort: the 2004 stack has 4 pre-treatment and 17 post-treatment years, the 2018 stack 18 and 3. Standard practice fixes one window across stacks \parencite{cengiz2019effect, wing2024stacked}.\footnote{A full discussion of the use of always-treated controls and the use of the full panel is available in the Appendix.}
 
 
-In constructing a stacked dataset, researchers must make choices about the number of periods to include before and after treatment within each stack. \textcite{payson2025residency} utilize the full panel of available data in the construction of the stacked datasets, which is in contrast to standard stacked dataset construction \parencite{cengiz2019effect, baker2022much, wing2024stacked} where a standard number of pre-treatment and post-treatment periods must be included for each stack. This means that there is variation introduced in the number of pre-treatment and post-treatment periods across cohorts. For example, the stack at $g = 2018$ has 18 pre-treatment periods and 3 post-treatment periods while the stack at $g = 2004$ has 4 pre-treatment periods and 17 post-treatment periods. The consequence of this is that early adopters provide more years of post-treatment data, which could skew the pooled estimate if the treatment effect is dynamic over time. Additionally, as stacks require parallel trends to hold over the full pretreatment periods, later adopters face a rather strict version of the parallel trends assumption whereby parallel trends must hold for the full pre-treatment time span.
-
-To test sensitivity to the number of included periods, the stacks can be reconstructed using a variety of temporal bounds.\footnote{For this exercise I will utilize a symmetrical window around treatment timing such that, in the notation of Section \ref{sec:cc_const}, $k = k_p = k_a$ and each stack includes periods $[g - k, g+k]$. The symmetric window is not necessary, it simply reduces the number of possible windows.} Figure \ref{fig:window} shows how various symmetric windows change the pooled coefficient from the stacked regression. The X-axis in the figure represents the window half-width, or the number of pre-treatment and post-treatment periods. The Y-axis tracks the pooled regression coefficient with shaded $95\%$ confidence intervals. Each point is labeled with the number of eligible cohorts for that set symmetric window size. Notice that the number of eligible cohorts reduces as the window size increases. This is a consequence of the number of years in the panel. Once the window requires too many periods for a unit to provide a full window of support, that cohort drops from the stacked dataset. 
+To test sensitivity to the number of included periods, the stacks can be reconstructed using a variety of temporal bounds.\footnote{For this exercise I will utilize a symmetrical window around treatment timing such that, in the notation of Section \ref{sec:cc_const}, $k = k_p = k_a$ and each stack includes periods $[g - k, g+k]$. The symmetric window is not necessary, it simply reduces the number of possible windows.} Figure~\ref{fig:window} shows how various symmetric windows change the pooled coefficient from the stacked regression. The X-axis in the figure represents the window half-width, or the number of pre-treatment and post-treatment periods. The Y-axis tracks the pooled regression coefficient with shaded $95\%$ confidence intervals. Each point is labeled with the number of eligible cohorts for that set symmetric window size. Notice that the number of eligible cohorts reduces as the window size increases. This is a consequence of the number of years in the panel. Once the window requires too many periods for a unit to provide a full window of support, that cohort drops from the stacked dataset. 
 
 \begin{figure}
     \centering
@@ -279,10 +273,7 @@ To test sensitivity to the number of included periods, the stacks can be reconst
 
 By varying the windows from $\pm 2$ to $\pm 9$ periods pre-and-post treatment, the sensitivity of the negative, significant result to windowing becomes clear. First, for no symmetric window is the point estimate significant at $95\%$ confidence levels. Second, the magnitude of the estimated effect is substantially reduced at smaller windows, with the narrowest windows moving close to zero effect. The effects converge towards the full sample estimated effect as the number of periods increases and more of the boundary cohorts drop from the estimation. This is partially an artifact of the 2009 cohort effect being proximate to the pooled effect in addition to it being the only cohort that fully survives the expansion of the window to $\pm 9$.
 
-
-\subsection{Stack Decomposition}
-
-As described in section \ref{sec:aggregation}, the single pooled effect reported by stacked regression can be decomposed into cohort level effects. These cohort level effects are identical to running a standard TWFE model on the stack itself. Table \ref{tab:cohort-weights} reports each stack's estimated effect ($\hat{\beta}$) and weight contributed to the pooled effect estimated using the econometric specification in Equation \ref{eq:interactive} without covariates.
+As described in Section~\ref{sec:aggregation}, the single pooled effect reported by stacked regression can be decomposed into cohort level effects. These cohort level effects are identical to running a standard TWFE model on the stack itself. Table~\ref{tab:cohort-weights} reports each stack's estimated effect ($\hat{\beta}$) and weight contributed to the pooled effect estimated using the specification in Equation~\ref{eq:interactive} without covariates.
 
 \input{tables/body_tables/stack_weights}
 
@@ -291,9 +282,30 @@ It is worth understanding why some of these cohorts are unable to be identified.
 The 2016 cohort is also unable to be estimated for an entirely different reason. Portsmouth, NH adopted a residency requirement in 2003, meaning that it is the lone adopter in that period, which, as shown above, does not produce a coefficient based on a lack of control units. In 2016, Portsmouth dropped their requirement. Based on the method used to construct stacks, Portsmouth's data for 2000-2015 are contained in the 2003 stack. The 2016 cohort then gets only Portsmouth's data from 2016-2020. As this cohort now contains no pretreatment data for the only treated cohort, the 2016 cohort produces no coefficient and contributes nothing to the pooled estimate. This is the same pattern applied to Memphis, TN, which reverses its policy in 2009 after first switching in 2004. In general, policy reversals that occur within stacking windows lead to a sharp boundary on any change following the first change in treatment status.\footnote{In Table~\ref{tab:stack-composition} these units are referred to as ``Boundary Reversal'' units for any change after their first policy change. In this setting, that only applies to Memphis and Portsmouth.} As a consequence, Portsmouth changes policy twice and contributes nothing to the pooled estimate as reported in the base stacked specification. In 2003 it has no comparison units and in 2016 it is a boundary reversal, leading to both changes dropping from the analysis.
 
 
-\subsection{What \textcite{callaway2021difference} and \textcite{sun2021estimating} Recover}
+\subsection{Weight Goes to Least Testable Cohorts}
 
-The decomposition shows that the stacked approach throws out useful information from several treatment cohorts by failing to assign them clean controls. Even with the full panel inclusion approach, which partially avoids the dropping of cohorts due to a lack of data at the boundary, only 11 of the 15 cohorts contribute any weight to the pooled regression output. This is not a consequence of the panel structure itself, it is, instead, a result of researcher choices in selecting a stacked regression approach to the staggered treatment problem. By using a $g-1$ base period \textcite{callaway2021difference} and \textcite{sun2021estimating} allow those dropped cohort effects to be recovered, with the exception of the 2000 cohort which has no pre-treatment periods with observed outcomes to form comparisons.
+To show where the aggregation weights go in this application, I will compare four estimators. The first two are \textcite{callaway2021difference} with never-treated and with not-yet-treated controls (CS-NT and CS-NYT). Without covariates and with a universal base periods, \textcite{sun2021estimating} reproduces CS-NT exactly at the cohort level, so CS-NT stands in for \textcite{sun2021estimating}. The third estimator is the imputation estimator \parencite{borusyak2024revisiting, gardner2022two}. The fourth is the stacked regression in Equation~\ref{eq:interactive}. Only the stacked regression uses the always-treated units as controls, which does change the samples across estimators. I then also report a more conventional stacked regression using a symmetric $\pm 4$ window, identical to that point in Figure~\ref{fig:window}.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.75\linewidth]{figures/fig_weight_checkability_d6_v2_ncluster.pdf}
+    \caption{Caption}
+    \label{fig:placeholder}
+\end{figure}
+
+The estimators handle early adopting cohorts differently. The stacked design with a $\pm 4$ window only includes cohorts with at least four pre-treatment years, so 2001 and 2002 contribute no weight. CS and imputation compare every cohort that has a pre-treatment year with untreated cities, so both cohorts return and contribute non-zero weight. These are the cohorts that a pre-test cannot say much about. The 2001 cohort has one pre-treatment year and no comparison to be made for pre-trends at all. The 2002 cohort has two, enough for a single comparison.
+
+
+The estimators also put there weight in different places. Under CS and imputation, a cohort's weight increases with its size and number of post-treatment years, so early adopting cohorts get the most weight. The stacked weights follow residual treatment variance within each stack, which favors the cohorts that adopt in the middle of the panel.
+
+The share of weights placed on untestable cohorts doesn't move much. Most of it comes from six cohorts with a single treated city: 2004, 2008, 2014, 2018, 2019, and 2020. A pre-test clustered by city needs at least two treated cities, so no estimator can test these cohorts for pre-trends. Together with the 2001 cohort, which is untestable due to the lack of pre-treatment periods, they get $U(\infty) = 0.243$ under both CS variants and imputation. The stacked estimator drops 2001 but puts more weight on the six single-city cohorts, 0.232 against 0.166 under CS. The headline takeaway is that no matter the selected estimator, about 25\% of the aggregation weight is placed on cohorts with no valid test for parallel trends.
+
+\subsection{Minimum Detectable Trends Among Testable Cohorts}
+
+A cohort can have a valid pre-test and not be powered enough for it to matter. Following Section~\ref{sec:checkability}, a cohort is sufficiently powered if its pre-test MDE is at or below its break-even tolerance $\theta^*/a(g)$. The per-year trend that, extended into post-treatment time, would bias the cohort estimate by $\theta^*$. I set $\theta^*$ to 0.05 and 0.10. The larger value is about the size of the published effect, and the smaller value is about half of it.
+
+\input{tables/table_pretests}
+
 
 
 \section{Discussion and Conclusion} \label{sec:discussion}
@@ -514,8 +526,17 @@ Substituting into the pooled expression:
 
 \input{tables/Appendix_tables/spec_grid}
 
+\subsection*{Stack Construction}
+
+In general, the use of never-changing units as controls rather than never-treated units might be ill-advised. Always-treated units, in most policy settings, entered treatment at some unobserved point in time before the beginning of the panel. If treatment effects change over time then \textcite{goodman2021difference} shows that these are the exact forbidden comparisons that lead to bias in TWFE. In this setting, treatment adoption means the removal of a policy, which is a strange ``always-treated'' state to be in, it could mean that a city had a policy at some point before the panel begins or that they never had a policy at all. For this to lead to bias in the estimated effects in the stacked specification, one would need to believe that the treatment effect of not having a policy was changing \textit{within the panel} for units treated before the panel. In this specific setting, units are observed if their treatment status changes from 1987 to 2000 before the fatal encounters data begins and excluded from the analysis if they enter or leave treatment in that time period. As a result, bias only comes from treatment dynamics over 13 years post treatment. If the analysis is redone with only never-treated controls, the results do not meaningfully change, which makes sense based on how far downstream treatment dynamics would need to be for results to change based on the inclusion of these always-treated controls.
+
+In constructing a stacked dataset, researchers must make choices about the number of periods to include before and after treatment within each stack. \textcite{payson2025residency} utilize the full panel of available data in the construction of the stacked datasets, which is in contrast to standard stacked dataset construction \parencite{cengiz2019effect, baker2022much, wing2024stacked} where a standard number of pre-treatment and post-treatment periods must be included for each stack. This means that there is variation introduced in the number of pre-treatment and post-treatment periods across cohorts. For example, the stack at $g = 2018$ has 18 pre-treatment periods and 3 post-treatment periods while the stack at $g = 2004$ has 4 pre-treatment periods and 17 post-treatment periods. The consequence of this is that early adopters provide more years of post-treatment data, which could skew the pooled estimate if the treatment effect is dynamic over time. Additionally, as stacks require parallel trends to hold over the full pretreatment periods, later adopters face a rather strict version of the parallel trends assumption whereby parallel trends must hold for the full pre-treatment time span.
+
 \end{document}
 
 
 Put together presentation on DiD package defaults
 
+
+
+Tie down current advice and practice
