@@ -1,0 +1,17 @@
+\begin{table}[t]
+\centering
+\caption{Aggregate estimates and untestable share by estimator}
+\label{tab:ests}
+\begin{tabular}{lccc}
+\hline
+Estimator & ATT & (SE) & $U(\infty)$ \\
+\hline
+CS-NT (= SA) & $+0.065$ & (0.082) & 0.243 \\
+CS-NYT & $+0.076$ & (0.083) & 0.243 \\
+Imputation & $-0.043$ & (0.058) & 0.243 \\
+Stacked, full panel & $-0.119$ & (0.047) & 0.232 \\
+Stacked, $\pm 4$ window & $-0.093$ & (0.078) & 0.250 \\
+\hline
+\multicolumn{4}{p{0.85\linewidth}}{\footnotesize Note: Outcome is any fatal police encounter in the city-year. Standard errors clustered by city. $U(\infty)$ is the share of aggregation weight on cohorts with no valid pre-test, under simple aggregation. $U(0.10) = 1.000$ for every estimator. All estimators use the never-treated units as controls.} \\
+\end{tabular}
+\end{table}
